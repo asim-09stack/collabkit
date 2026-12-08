@@ -1,0 +1,353 @@
+/* ---------------------------------------------------------------- tokens */
+:root {
+  color-scheme: dark;
+
+  --bg: #0b0f16;
+  --bg-raised: #111724;
+  --bg-sunken: #080b11;
+  --border: #1e2735;
+  --border-strong: #2c384b;
+
+  --text: #e7ecf4;
+  --text-muted: #8c9bb3;
+  --text-faint: #5d6b80;
+
+  --accent: #4f8cff;
+  --ok: #37d399;
+  --warn: #f5b945;
+  --err: #f87171;
+
+  --radius: 10px;
+  --radius-sm: 6px;
+  --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, system-ui, sans-serif;
+
+  /* Shared by the textarea and its mirror; they must match exactly. */
+  --editor-font: 14px/1.65 var(--mono);
+  /* Extra space at the top so a cursor label on the first line is not
+     clipped by the editor's bounds. */
+  --editor-padding: 36px 24px 20px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* ---------------------------------------------------------------- layout */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.masthead {
+  padding: 16px 24px;
+  background: var(--bg-raised);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand__mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, var(--accent), #8b5cf6);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.brand h1 {
+  font-size: 16px;
+}
+
+.brand p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr minmax(240px, 300px);
+  gap: 20px;
+  padding: 20px 24px 24px;
+  flex: 1;
+  min-height: 0;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.banner {
+  margin: 0 24px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(248, 113, 113, 0.12);
+  border: 1px solid rgba(248, 113, 113, 0.3);
+  color: #fca5a5;
+  font-size: 13px;
+}
+
+/* ---------------------------------------------------------------- editor */
+.editor {
+  position: relative;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  min-height: 0;
+}
+
+/*
+ * The mirror and the textarea must lay text out identically, or remote carets
+ * drift as lines wrap. Every property that affects layout is declared on both.
+ */
+.editor__input,
+.editor__mirror {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: var(--editor-padding);
+  font: var(--editor-font);
+  letter-spacing: normal;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+  tab-size: 2;
+  border: none;
+}
+
+.editor__input {
+  width: 100%;
+  height: 100%;
+  resize: none;
+  background: transparent;
+  color: var(--text);
+  caret-color: var(--accent);
+  outline: none;
+  overflow-y: auto;
+  z-index: 1;
+}
+
+.editor__input::placeholder {
+  color: var(--text-faint);
+}
+
+.editor__mirror {
+  pointer-events: none;
+  overflow: hidden;
+  color: transparent;
+  z-index: 0;
+}
+
+/* Each marker line stacks in the same box, so offsets are measured from the
+   same origin as the textarea's own text. */
+.editor__marker-line {
+  position: absolute;
+  inset: var(--editor-padding);
+  display: block;
+}
+
+.editor__spacer {
+  visibility: hidden;
+}
+
+.editor__caret {
+  position: relative;
+  display: inline-block;
+  width: 2px;
+  height: 1.25em;
+  vertical-align: text-bottom;
+  border-radius: 1px;
+}
+
+.editor__label {
+  position: absolute;
+  bottom: calc(100% + 3px);
+  left: -1px;
+  padding: 1px 6px;
+  border-radius: 4px 4px 4px 0;
+  font-family: var(--sans);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #06101f;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------- sidebar */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+.panel {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+
+.panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.count {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-faint);
+  letter-spacing: 0;
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.facts dt {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-faint);
+}
+
+.facts dd {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 2px 0 0;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.peers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.peers li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.you {
+  font-family: var(--sans);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-faint);
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.hint {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-faint);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-family: var(--mono);
+}
+
+.status__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-faint);
+}
+
+.status--online {
+  color: var(--ok);
+}
+.status--online .status__dot {
+  background: var(--ok);
+  box-shadow: 0 0 0 3px rgba(55, 211, 153, 0.18);
+}
+.status--connecting {
+  color: var(--warn);
+}
+.status--connecting .status__dot {
+  background: var(--warn);
+}
+.status--offline {
+  color: var(--err);
+}
+.status--offline .status__dot {
+  background: var(--err);
+}
+
+.button {
+  width: 100%;
+  padding: 7px 12px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg-sunken);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.button:hover {
+  border-color: var(--accent);
+}
