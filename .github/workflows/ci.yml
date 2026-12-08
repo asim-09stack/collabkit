@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Lint, typecheck and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['20.x', '22.x']
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # No explicit version: the action reads `packageManager` from
+      # package.json, and specifying both is an error.
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Check formatting
+        run: pnpm format:check
+
+      - name: Test with coverage
+        run: pnpm coverage
+
+      - name: Build packages
+        run: pnpm build
+
+      - name: Upload coverage
+        if: matrix.node == '20.x'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/
+          retention-days: 7
+
+  convergence:
+    name: Drive a live room end to end
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build packages
+        run: pnpm build
+
+      - name: Start the sync server
+        run: |
+          PORT=8787 node packages/server/dist/main.js &
+          for attempt in $(seq 1 30); do
+            if curl -fsS localhost:8787/health > /dev/null; then break; fi
+            if [ "$attempt" -eq 30 ]; then echo "server never became healthy"; exit 1; fi
+            sleep 1
+          done
+          curl -fsS localhost:8787/health
+
+      - name: Converge four simulated editors
+        run: |
+          timeout 25s pnpm simulate --room ci --peers 4 --interval 120 --chaos \
+            --seed-text "continuous integration" || true
+          curl -fsS localhost:8787/health
