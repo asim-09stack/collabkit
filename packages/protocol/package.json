@@ -1,0 +1,26 @@
+{
+  "name": "@collabkit/protocol",
+  "version": "0.1.0",
+  "description": "Wire protocol for CollabKit: message schemas, validation and framing",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "rm -rf dist *.tsbuildinfo"
+  },
+  "dependencies": {
+    "@collabkit/crdt": "workspace:*",
+    "zod": "^3.24.1"
+  }
+}
