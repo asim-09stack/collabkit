@@ -1,0 +1,26 @@
+{
+  "name": "@collabkit/client",
+  "version": "0.1.0",
+  "description": "Collaboration client: local-first editing, reconnection and presence",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "rm -rf dist *.tsbuildinfo"
+  },
+  "dependencies": {
+    "@collabkit/crdt": "workspace:*",
+    "@collabkit/protocol": "workspace:*"
+  }
+}
